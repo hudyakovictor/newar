@@ -1,0 +1,37 @@
+# GitHub Actions workflow для CI.
+# ВАЖНО: файл лежит здесь, потому что у GitHub App песочницы нет permission `workflows`,
+# и push в .github/workflows/ блокируется. Владельцу репозитория достаточно скопировать
+# этот файл в .github/workflows/ci.yml — либо дать приложению право workflows.
+name: CI
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+
+  smoke:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test

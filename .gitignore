@@ -1,0 +1,8 @@
+node_modules/
+dist/
+_extract/
+shots/
+*.log
+.DS_Store
+pers.zip
+.vite/
